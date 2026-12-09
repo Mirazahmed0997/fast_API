@@ -1,0 +1,134 @@
+[
+    {
+        "id": 1,
+        "name": "Rahim Ahmed",
+        "age": 16,
+        "std_class": 10,
+        "roll": 101,
+        "math_marks": 85,
+        "english_marks": 78,
+        "science_marks": 92,
+        "phone": "01712345678"
+    },
+    {
+        "id": 2,
+        "name": "Karim Hasan",
+        "age": 15,
+        "std_class": 9,
+        "roll": 102,
+        "math_marks": 76,
+        "english_marks": 82,
+        "science_marks": 88,
+        "phone": "01812345678"
+    },
+    {
+        "id": 3,
+        "name": "Nusrat Jahan",
+        "age": 16,
+        "std_class": 10,
+        "roll": 103,
+        "math_marks": 95,
+        "english_marks": 89,
+        "science_marks": 94,
+        "phone": "01912345678"
+    },
+    {
+        "id": 4,
+        "name": "Sakib Hossain",
+        "age": 14,
+        "std_class": 8,
+        "roll": 104,
+        "math_marks": 68,
+        "english_marks": 72,
+        "science_marks": 75,
+        "phone": "01612345678"
+    },
+    {
+        "id": 5,
+        "name": "Mim Akter",
+        "age": 15,
+        "std_class": 9,
+        "roll": 105,
+        "math_marks": 88,
+        "english_marks": 91,
+        "science_marks": 86,
+        "phone": "01512345678"
+    },
+    {
+        "id": 6,
+        "name": "Tanvir Islam",
+        "age": 17,
+        "std_class": 11,
+        "roll": 106,
+        "math_marks": 79,
+        "english_marks": 85,
+        "science_marks": 81,
+        "phone": "01312345678"
+    },
+    {
+        "id": 7,
+        "name": "Sumaiya Rahman",
+        "age": 16,
+        "std_class": 10,
+        "roll": 107,
+        "math_marks": 92,
+        "english_marks": 87,
+        "science_marks": 90,
+        "phone": "01412345678"
+    },
+    {
+        "id": 8,
+        "name": "Fahim Chowdhury",
+        "age": 14,
+        "std_class": 8,
+        "roll": 108,
+        "math_marks": 71,
+        "english_marks": 69,
+        "science_marks": 80,
+        "phone": "01798765432"
+    },
+    {
+        "id": 9,
+        "name": "Ayesha Siddika",
+        "age": 15,
+        "std_class": 9,
+        "roll": 109,
+        "math_marks": 84,
+        "english_marks": 93,
+        "science_marks": 89,
+        "phone": "01898765432"
+    },
+    {
+        "id": 10,
+        "name": "Rifat Mahmud",
+        "age": 17,
+        "std_class": 11,
+        "roll": 110,
+        "math_marks": 90,
+        "english_marks": 76,
+        "science_marks": 85,
+        "phone": "01998765432"
+    },
+    {
+        "id": 11,
+        "name": "Rifat Mahmud 2",
+        "age": 17,
+        "std_class": 11,
+        "roll": 110,
+        "math_marks": 90,
+        "english_marks": 76,
+        "science_marks": 85,
+        "phone": "01998765432"
+    },
+    {
+        "id": 12,
+        "name": "Miraz Ahmed",
+        "age": 29,
+        "std_class": 11,
+        "roll": 110,
+        "math_marks": 90,
+        "english_marks": 76,
+        "science_marks": 85,
+        "phone": "01998765432"
+    }
+]
