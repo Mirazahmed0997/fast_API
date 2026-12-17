@@ -1,0 +1,122 @@
+from fastapi import APIRouter,Depends,HTTPException
+from pydantic import BaseModel, Field
+from typing import Annotated,Optional
+from sqlalchemy.orm import Session
+from database import engine,SessionLocal
+import model
+from model import Users
+from fastapi.responses import JSONResponse
+from passlib.context import CryptContext
+from fastapi.security import OAuth2PasswordRequestForm
+
+
+
+router=APIRouter()
+
+bcrypt_context=CryptContext(schemes=['bcrypt'],deprecated='auto')
+
+class User(BaseModel):
+    email:str
+    username:str = Field(max_length=100)
+    firstName:str
+    LastName:str
+    hashedPassword:str
+    is_Active:bool
+    role:str
+
+   
+
+def get_db():
+    db=SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+db_dependency=Annotated[Session,Depends(get_db)]
+
+
+def authenticate_user(db:db_dependency,username,password):
+    existing_user = db.query(Users).filter(
+        Users.username == username
+    ).first()
+
+
+    if not existing_user:
+        raise HTTPException(
+            status_code=400,
+            detail="Wrong Username"
+        )
+    if not bcrypt_context.verify(
+        password,
+        existing_user.hashedPassword
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Wrong Password"
+        )
+    return existing_user
+
+
+
+@router.get('/auth')
+def authentication():
+    return {"user":"User Authenticated"}
+
+@router.get('/users')
+def getUsers(db:db_dependency):
+    return db.query(Users).all()
+
+
+@router.post('/createUser')
+def createUser(db: db_dependency, new_user: User):
+
+    existing_user = db.query(Users).filter(
+        Users.email == new_user.email
+    ).first()
+
+    if existing_user:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already registered"
+        )
+
+    user = Users(
+        email=new_user.email,
+        username=new_user.username,
+        firstName=new_user.firstName,
+        LastName=new_user.LastName,
+        hashedPassword=bcrypt_context.hash(new_user.hashedPassword),
+        is_Active=new_user.is_Active,
+        role=new_user.role
+    )
+
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    return JSONResponse(
+        status_code=201,
+        content={
+            "message": "User Created successfully",
+            "user_id": user.id
+        }
+    )
+
+@router.post('/login')
+def login_user(db:db_dependency,form_data:Annotated[OAuth2PasswordRequestForm,Depends()]):
+    username=form_data.username
+    password=form_data.password
+    loggedInUser=authenticate_user(db,username,password)
+
+    if loggedInUser:
+        return JSONResponse(
+        status_code=201,
+        content={
+            "message": "User Authenticated",
+            "loggedInUser": loggedInUser.username
+        })
+    else:
+        return "Authenticattion Failed"
+  
+     

@@ -6,12 +6,15 @@ from sqlalchemy.orm import Session
 import json
 from fastapi.responses import JSONResponse
 import model
-from model import todos
+from model import Todos
 from database import engine,SessionLocal
+from router import auth
 
 
 app = FastAPI()
 
+model.Base.metadata.create_all(bind=engine)
+app.include_router(auth.router)
 class Todo(BaseModel):
     id:int
     title:str
@@ -25,7 +28,7 @@ class TodoUpdate(BaseModel):
     priotirty:Optional[int] = Field(default=None,gt=0,lt=6)
     completed:Optional[bool]= Field(default=None)
 
-model.Base.metadata.create_all(bind=engine)
+
 
 def get_db():
     db=SessionLocal()
@@ -72,7 +75,7 @@ def updateTodo(db:db_dependency,todo_id:int,update_todo:TodoUpdate):
 
 
 @app.delete('/delete/{todo_id}')
-def updateTodo(db:db_dependency,todo_id:int):
+def deleteTodo(db:db_dependency,todo_id:int):
     todo= db.query(todos).filter(todos.id==todo_id).first()
     if todo is None:
         raise HTTPException(status_code=404,detail="Todo not found")
