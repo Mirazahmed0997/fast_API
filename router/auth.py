@@ -8,12 +8,16 @@ from model import Users
 from fastapi.responses import JSONResponse
 from passlib.context import CryptContext
 from fastapi.security import OAuth2PasswordRequestForm
+from jose import jwt
+from datetime import timedelta,datetime,timezone
 
 
 
 router=APIRouter()
 
 bcrypt_context=CryptContext(schemes=['bcrypt'],deprecated='auto')
+SECRET_KEY='b1a12880576be0ccd2eb98a052c91602cccfbde6fe4371b5a23b7bbcd8550f99'
+ALGORITHM="HS256"
 
 class User(BaseModel):
     email:str
@@ -56,6 +60,12 @@ def authenticate_user(db:db_dependency,username,password):
             detail="Wrong Password"
         )
     return existing_user
+
+def createAccessToken(username:str,user_id:int,expires_delta:timedelta):
+    encode={"sub":username,'id':user_id}
+    expires=datetime.now(timezone.utc)+expires_delta
+    encode.update({"exp":expires})
+    return jwt.encode(encode,SECRET_KEY,algorithm=ALGORITHM)
 
 
 
@@ -109,14 +119,12 @@ def login_user(db:db_dependency,form_data:Annotated[OAuth2PasswordRequestForm,De
     password=form_data.password
     loggedInUser=authenticate_user(db,username,password)
 
-    if loggedInUser:
-        return JSONResponse(
-        status_code=201,
-        content={
-            "message": "User Authenticated",
-            "loggedInUser": loggedInUser.username
-        })
-    else:
-        return "Authenticattion Failed"
+    if not loggedInUser:
+        return "Authentication Failed"
+    
+    token=createAccessToken(loggedInUser.username,loggedInUser.id,timedelta(minutes=30))
+    return token
+    
+        
   
      
