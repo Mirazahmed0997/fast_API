@@ -64,8 +64,8 @@ def authenticate_user(db:db_dependency,username,password):
         )
     return existing_user
 
-def createAccessToken(username:str,user_id:int,expires_delta:timedelta):
-    encode={"sub":username,'id':user_id}
+def createAccessToken(username:str,user_id:int,role:str,expires_delta:timedelta):
+    encode={"sub":username,'id':user_id,'role':role}
     expires=datetime.now(timezone.utc)+expires_delta
     encode.update({"exp":expires})
     return jwt.encode(encode,SECRET_KEY,algorithm=ALGORITHM)
@@ -76,9 +76,10 @@ def get_logged_user(token:Annotated[str,Depends(OAuth2_bearer)]):
         payload=jwt.decode(token,SECRET_KEY,algorithms=[ALGORITHM])
         username:str=payload.get('sub')
         user_id:int=payload.get('id')
+        role:int=payload.get('role')
         if username is None or user_id is None:
             raise HTTPException(status_code=404,details="User not found")
-        return {'username':username,'id':user_id}
+        return {'username':username,'id':user_id,'role':role}
     except JWTError:
         raise HTTPException(status_code=404,details="User not found")
 
@@ -137,7 +138,7 @@ def login_user(db:db_dependency,form_data:Annotated[OAuth2PasswordRequestForm,De
     if not loggedInUser:
         return "Authentication Failed"
     
-    token=createAccessToken(loggedInUser.username,loggedInUser.id,timedelta(minutes=30))
+    token=createAccessToken(loggedInUser.username,loggedInUser.id,loggedInUser.role,timedelta(minutes=30))
     return {'access_token':token,"token_type":'bearer'}
 
         
