@@ -9,6 +9,7 @@ import model
 from model import Todos
 from database import engine,SessionLocal
 from router import auth
+from router.auth import get_logged_user
 
 
 app = FastAPI()
@@ -38,14 +39,22 @@ def get_db():
         db.close()
 
 db_dependency=Annotated[Session,Depends(get_db)]
+user_dependency=Annotated[dict,Depends(get_logged_user)]
 
 @app.get('/')
-def getTodos(db:db_dependency):
-    return db.query(todos).all()
+def getTodos(user:user_dependency,db:db_dependency):
+    if user is None:
+        raise HTTPException(status_code=401,details='Authentication Failed')
+    owner_id=user.get('id')
+    return db.query(Todos).filter(Todos.owner_id==owner_id).all()
+
 
 @app.get('/todo/{todos_id}')
-def getTodosById(db:db_dependency,todos_id:int):
-    todo= db.query(todos).filter(todos.id==todos_id).first()
+def getTodosById(user:user_dependency,db:db_dependency,todos_id:int):
+    if user is None:
+        raise HTTPException(status_code=401,details='Authentication Failed')
+    owner_id=user.get('id')
+    todo= db.query(Todos).filter(Todos.owner_id==owner_id).filter(Todos.id==todos_id).first()
     if todo is not None:
         return todo
     else:
@@ -54,17 +63,22 @@ def getTodosById(db:db_dependency,todos_id:int):
         detail="Todo Not Found"
     )
 
+
 @app.post('/create_todo')
-def createTodo(db:db_dependency,new_todo:Todo):
-    todo_model= todos(**new_todo.model_dump())
+def createTodo(user:user_dependency,db:db_dependency,new_todo:Todo):
+    if user is None:
+        raise HTTPException(status_code=401,details='Authentication Failed')
+
+    todo_model= Todos(**new_todo.model_dump(),owner_id=user.get('id'))
     db.add(todo_model)
     db.commit()
 
     return JSONResponse(status_code=201,content={"message":"Todo Created successfully"})
 
+
 @app.put('/update/{todo_id}')
 def updateTodo(db:db_dependency,todo_id:int,update_todo:TodoUpdate):
-    todo= db.query(todos).filter(todos.id==todo_id).first()
+    todo= db.query(Todos).filter(Todos.id==todo_id).first()
     if todo is None:
         raise HTTPException(status_code=404,detail="Todo not found")
     updated_data = update_todo.model_dump(exclude_unset=True)
@@ -72,15 +86,16 @@ def updateTodo(db:db_dependency,todo_id:int,update_todo:TodoUpdate):
         setattr(todo,key,value)
     db.commit()
     return JSONResponse(status_code=200,content={"message":"Todo Updated successfully"})
+    
 
 
 @app.delete('/delete/{todo_id}')
 def deleteTodo(db:db_dependency,todo_id:int):
-    todo= db.query(todos).filter(todos.id==todo_id).first()
+    todo= db.query(Todos).filter(Todos.id==todo_id).first()
     if todo is None:
         raise HTTPException(status_code=404,detail="Todo not found")
     
-    db.query(todos).filter(todos.id==todo_id).delete()
+    db.query(todos).filter(Todos.id==todo_id).delete()
     db.commit()
     return JSONResponse(status_code=200,content={"message":"Todo Deleted successfully"})
     
